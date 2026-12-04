@@ -123,6 +123,10 @@ expect "formula: Intel Macs get cryptography 48.0.1 (no Intel wheel from 49 on)"
 pins_py='import importlib.util as u, sys; s = u.spec_from_file_location("p", "test/check_pins.py"); m = u.module_from_spec(s); s.loader.exec_module(m); print(m.wrong_pins({"cryptography": "50.0.2"}, {"cryptography": "48.0.1"}, "darwin", sys.argv[1]))'
 expect "pin check: the Intel exception is allowed" test "$(python3 -I -c "$pins_py" x86_64 2>&1)" = "[]"
 expect "pin check: other Macs keep the pin" test "$(python3 -I -c "$pins_py" arm64 2>&1)" = "['cryptography 48.0.1 (pinned 50.0.2)']"
+expect "formula: Intel Macs get pymupdf 1.27.2.3 (no Intel wheel from 2.0 on; crewai-tools refuses 1.28.*)" grep -qF 'pymupdf==1.27.2.3' Formula/jobsearch.rb
+pymupdf_py='import importlib.util as u, sys; s = u.spec_from_file_location("p", "test/check_pins.py"); m = u.module_from_spec(s); s.loader.exec_module(m); print(m.wrong_pins({"pymupdf": "2.2"}, {"pymupdf": "1.27.2.3"}, "darwin", sys.argv[1]))'
+expect "pin check: the Intel pymupdf exception is allowed" test "$(python3 -I -c "$pymupdf_py" x86_64 2>&1)" = "[]"
+expect "pin check: other Macs keep the pymupdf pin" test "$(python3 -I -c "$pymupdf_py" arm64 2>&1)" = "['pymupdf 1.27.2.3 (pinned 2.2)']"
 
 clear_line=$(grep -n 'name: Clear the foreign links of the Intel runner image' .github/workflows/tests.yml | cut -d: -f1)
 install_line=$(grep -n 'run: brew install rutgoff/jobsearch-agent/jobsearch$' .github/workflows/tests.yml | cut -d: -f1)

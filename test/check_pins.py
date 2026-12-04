@@ -11,8 +11,8 @@ import sys
 import zipfile
 
 PIN = re.compile(r"^([A-Za-z0-9._-]+)==([^\s;]+)")
-# cryptography 49 and later ship no Intel macOS wheel; the formula installs 48.0.1 there.
-INTEL_MAC_EXCEPTIONS = {"cryptography": "48.0.1"}
+# cryptography 49+ and pymupdf 2.0+ ship no Intel macOS wheel; the formula installs these there.
+INTEL_MAC_EXCEPTIONS = {"cryptography": "48.0.1", "pymupdf": "1.27.2.3"}
 
 
 def normalize(name):

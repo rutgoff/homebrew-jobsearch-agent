@@ -25,7 +25,8 @@ class Jobsearch < Formula
     PYTHON
     if OS.mac? && Hardware::CPU.intel?
       # cryptography 49 and later ship no Intel macOS wheel; 48.0.1 is the last one.
-      pins = pins.lines.grep_v(/\Acryptography==/).join + "cryptography==48.0.1\n"
+      # pymupdf 2.0 and later ship none either; crewai-tools refuses 1.28.*, so 1.27.2.3 is the last one.
+      pins = pins.lines.grep_v(/\A(?:cryptography|pymupdf)==/).join + "cryptography==48.0.1\npymupdf==1.27.2.3\n"
     end
     constraints.write pins
     overrides = buildpath/"overrides.txt"
