@@ -24,8 +24,10 @@ class Jobsearch < Formula
       sys.stdout.write(data.decode())
     PYTHON
     if OS.mac? && Hardware::CPU.intel?
-      # cryptography 49 and later ship no Intel macOS wheel; 48.0.1 is the last one.
-      pins = pins.lines.grep_v(/\Acryptography==/).join + "cryptography==48.0.1\n"
+      # The newest versions that install on an Intel Mac. test/check_pins.py gives the reason for each one.
+      intel_pins = %w[cryptography==48.0.1 pymupdf==1.27.2.3 pdfplumber==0.11.10 pypdfium2==5.14.0]
+      names = intel_pins.map { |pin| pin.split("==").first }
+      pins = pins.lines.grep_v(/\A(?:#{names.join("|")})==/).join + intel_pins.map { |pin| "#{pin}\n" }.join
     end
     constraints.write pins
     overrides = buildpath/"overrides.txt"

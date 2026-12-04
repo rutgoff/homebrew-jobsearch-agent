@@ -20,7 +20,12 @@ module Homebrew
 
       sig { override.void }
       def run
-        key = read_key
+        line = if $stdin.tty?
+          IO.console&.getpass("Paste your download key (the input stays hidden): ")
+        else
+          $stdin.gets
+        end
+        key = line.to_s.strip
         unless KEY.match?(key)
           odie "That is not a download key. A key has 32 letters, digits, - or _. " \
                "Ask Rowena for your key."
@@ -31,18 +36,6 @@ module Homebrew
         file.open(File::WRONLY | File::CREAT | File::TRUNC, 0600) { |f| f.write("X-Jobsearch-Key: #{key}\n") }
         file.chmod(0600)
         puts "Saved your download key. Next: brew install rutgoff/jobsearch-agent/jobsearch"
-      end
-
-      private
-
-      sig { returns(String) }
-      def read_key
-        line = if $stdin.tty?
-          IO.console&.getpass("Paste your download key (the input stays hidden): ")
-        else
-          $stdin.gets
-        end
-        line.to_s.strip
       end
     end
   end

@@ -36,8 +36,9 @@ class JobsearchKeyDownloadStrategy < NoUnzipCurlDownloadStrategy
     end
   end
 
-  sig { returns(T::Array[String]) }
-  def _curl_args = [*super, "--max-redirs", "0", "--header", "@#{self.class.key_file}"]
+  # Homebrew 7.0.15+ passes the request URL (Homebrew/brew 50c04057e); older versions pass nothing.
+  sig { params(request_url: T.nilable(String)).returns(T::Array[String]) }
+  def _curl_args(*request_url) = [*super, "--max-redirs", "0", "--header", "@#{self.class.key_file}"]
 
   sig { override.params(args: String, options: T.untyped).returns(SystemCommand::Result) }
   def curl_output(*args, **options)
