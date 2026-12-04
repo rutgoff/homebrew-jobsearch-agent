@@ -4,9 +4,9 @@ require (Tap.fetch("rutgoff", "jobsearch-agent").path/"lib/jobsearch_key_downloa
 class Jobsearch < Formula
   desc "AI assistant that finds, scores, and tracks job postings"
   homepage "https://github.com/rutgoff/job-search-agent-preview"
-  url "https://software.utgoff.org/jobsearch/job_search_agent-1.6.0-py3-none-any.whl",
+  url "https://software.utgoff.org/jobsearch/job_search_agent-1.7.0-py3-none-any.whl",
       using: JobsearchKeyDownloadStrategy
-  sha256 "92a9c3a5a995d8e5b7969165cebac64e185ad2db3c9984c6efafe6cd92be08ef"
+  sha256 "d822bf07eebb8572e873bf2517506e1d0ab75de803057dde9f0ad46e879c0138"
   license "MIT"
 
   depends_on "python@3.12"
