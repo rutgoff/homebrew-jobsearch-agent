@@ -28,6 +28,7 @@ expect() { # expect <name> <command...>: the command must succeed
   else
     failed=$((failed + 1))
     echo "FAIL: $name"
+    printf '%s\n' "${out:-}" | sed 's/^/    | /' # the brew output of the check
   fi
 }
 
