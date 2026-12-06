@@ -11,8 +11,15 @@ import sys
 import zipfile
 
 PIN = re.compile(r"^([A-Za-z0-9._-]+)==([^\s;]+)")
-# cryptography 49 and later ship no Intel macOS wheel; the formula installs 48.0.1 there.
-INTEL_MAC_EXCEPTIONS = {"cryptography": "48.0.1"}
+# The versions that the formula installs on an Intel Mac. cryptography 49+ and pymupdf 2.0+ ship no
+# Intel macOS wheel (crewai-tools refuses pymupdf 1.28.*). The Intel dylib of pypdfium2 5.15 has no
+# room for the dylib ID that Homebrew writes (5.14.0 has room), and pdfplumber 0.11.11 needs 5.15.2.
+INTEL_MAC_EXCEPTIONS = {
+    "cryptography": "48.0.1",
+    "pymupdf": "1.27.2.3",
+    "pdfplumber": "0.11.10",
+    "pypdfium2": "5.14.0",
+}
 
 
 def normalize(name):
