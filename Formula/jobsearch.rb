@@ -11,6 +11,10 @@ class Jobsearch < Formula
 
   depends_on "python@3.12"
 
+  on_macos do
+    depends_on arch: :arm64 # A Mac with Apple silicon; Intel Macs are not supported since 2026-12-17.
+  end
+
   # Prebuilt wheels (for example jiter) have `@rpath` dylib IDs and no header room for an absolute path.
   preserve_rpath
 
@@ -23,12 +27,6 @@ class Jobsearch < Formula
       data = zipfile.ZipFile(sys.argv[1]).read("job_search_agent/release_constraints.txt")
       sys.stdout.write(data.decode())
     PYTHON
-    if OS.mac? && Hardware::CPU.intel?
-      # The newest versions that install on an Intel Mac. test/check_pins.py gives the reason for each one.
-      intel_pins = %w[cryptography==48.0.1 pymupdf==1.27.2.3 pdfplumber==0.11.10 pypdfium2==5.14.0]
-      names = intel_pins.map { |pin| pin.split("==").first }
-      pins = pins.lines.grep_v(/\A(?:#{names.join("|")})==/).join + intel_pins.map { |pin| "#{pin}\n" }.join
-    end
     constraints.write pins
     overrides = buildpath/"overrides.txt"
     overrides.write <<~EOS
@@ -36,7 +34,7 @@ class Jobsearch < Formula
       onnxruntime; sys_platform == 'never'
     EOS
 
-    # uv from PyPI, pinned by hash: the uv formula builds Rust and LLVM from source on an Intel Mac.
+    # uv from PyPI, pinned by hash, so each install uses the same uv.
     uv_requirements = buildpath/"uv-requirements.txt"
     uv_requirements.write <<~EOS
       uv==0.12.3 \\

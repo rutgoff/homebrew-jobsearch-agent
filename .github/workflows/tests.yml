@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, macos-15-intel, ubuntu-latest]
+        os: [macos-15, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     steps:
@@ -49,12 +49,6 @@ jobs:
         env:
           JOBSEARCH_CI_KEY: ${{ secrets.JOBSEARCH_CI_KEY }}
         run: printf '%s\n' "$JOBSEARCH_CI_KEY" | brew jobsearch-key
-
-      - name: Clear the foreign links of the Intel runner image
-        if: steps.release.outputs.found == 'yes' && runner.os == 'macOS' && runner.arch == 'X64'
-        # The image links openssl@1.1 (by hand, so `brew unlink` skips it) and python.org Python (relative
-        # links) into /usr/local/bin, so the links of the openssl@3 and python@3.12 upgrades fail.
-        run: find /usr/local/bin -maxdepth 1 \( -lname '*/Library/Frameworks/Python.framework/*' -o -lname '*/opt/openssl@1.1/*' \) -print -delete
 
       - name: Install
         if: steps.release.outputs.found == 'yes'
