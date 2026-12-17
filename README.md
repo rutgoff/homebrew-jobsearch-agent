@@ -6,13 +6,13 @@
 
 You need these things to use jobsearch:
 
-1. A Mac (Apple silicon or Intel) or a Linux computer. Windows is not part of this test. Linux in WSL 2 can work, but nobody has tested it yet.
+1. A Mac with Apple silicon (M1 or later) or a Linux computer. Intel Macs are not supported. Windows is not part of this test. Linux in WSL 2 can work, but nobody has tested it yet.
 2. [Homebrew](https://brew.sh). Homebrew installs jobsearch and the Python that it needs.
 3. A download key from Rowena: 32 letters, digits, `-` or `_`. She sends it to you in a private message. The key is for you only.
 4. A Claude plan that includes Claude Code, for example Pro, Max, or Team. jobsearch uses your plan through Claude Code, with your own sign-in. Do not share your sign-in.
 5. Your resume as a PDF, a DOCX, or a text file (`.txt` or `.md`).
 6. git, pandoc, and Google Chrome (on Linux, Chromium also works). git keeps your resume files. pandoc and Chrome make the PDF of your resume. The [tester guide](GUIDE.md) shows how to install them.
-7. About 30 minutes and 4 GB of free disk space for the first setup. On an Intel Mac, allow 20 minutes more: Homebrew can build Python from source there.
+7. About 30 minutes and 4 GB of free disk space for the first setup.
 
 These items are optional:
 
