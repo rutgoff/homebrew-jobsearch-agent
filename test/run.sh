@@ -116,40 +116,21 @@ cp Formula/jobsearch.rb "$work/keg/.brew/jobsearch.rb"
 # HOMEBREW_DEVELOPER lets Homebrew load a formula file outside a tap or the Cellar.
 out=$(HOMEBREW_DEVELOPER=1 HOMEBREW_NO_AUTO_UPDATE=1 brew ruby test/keg_copy_check.rb "$work/keg/.brew/jobsearch.rb" 2>&1)
 expect "formula: the keg copy loads and keeps preserve_rpath (Homebrew reads it there)" test "$out" = "preserve_rpath true"
-expect "formula: no uv formula dependency (on Intel it builds Rust and LLVM)" test "$(grep -c 'depends_on "uv"' Formula/jobsearch.rb)" -eq 0
+expect "formula: uv comes from PyPI by hash (no uv formula dependency)" test "$(grep -c 'depends_on "uv"' Formula/jobsearch.rb)" -eq 0
 expect "formula: the uv bootstrap checks hashes, wheels only" grep -qF -- '"--only-binary", ":all:", "--require-hashes"' Formula/jobsearch.rb
 
-expect "formula: Intel Macs get cryptography 48.0.1 (no Intel wheel from 49 on)" grep -qF 'cryptography==48.0.1' Formula/jobsearch.rb
-pins_py='import importlib.util as u, sys; s = u.spec_from_file_location("p", "test/check_pins.py"); m = u.module_from_spec(s); s.loader.exec_module(m); print(m.wrong_pins({"cryptography": "50.0.2"}, {"cryptography": "48.0.1"}, "darwin", sys.argv[1]))'
-expect "pin check: the Intel exception is allowed" test "$(python3 -I -c "$pins_py" x86_64 2>&1)" = "[]"
-expect "pin check: other Macs keep the pin" test "$(python3 -I -c "$pins_py" arm64 2>&1)" = "['cryptography 48.0.1 (pinned 50.0.2)']"
-expect "formula: Intel Macs get pymupdf 1.27.2.3 (no Intel wheel from 2.0 on; crewai-tools refuses 1.28.*)" grep -qF 'pymupdf==1.27.2.3' Formula/jobsearch.rb
-pymupdf_py='import importlib.util as u, sys; s = u.spec_from_file_location("p", "test/check_pins.py"); m = u.module_from_spec(s); s.loader.exec_module(m); print(m.wrong_pins({"pymupdf": "2.2"}, {"pymupdf": "1.27.2.3"}, "darwin", sys.argv[1]))'
-expect "pin check: the Intel pymupdf exception is allowed" test "$(python3 -I -c "$pymupdf_py" x86_64 2>&1)" = "[]"
-expect "pin check: other Macs keep the pymupdf pin" test "$(python3 -I -c "$pymupdf_py" arm64 2>&1)" = "['pymupdf 1.27.2.3 (pinned 2.2)']"
-expect "formula: Intel Macs get pypdfium2 5.14.0 (the 5.15 Intel dylib has no room for Homebrew's dylib ID)" grep -qF 'pypdfium2==5.14.0' Formula/jobsearch.rb
-expect "formula: Intel Macs get pdfplumber 0.11.10 (0.11.11 needs pypdfium2 5.15.2)" grep -qF 'pdfplumber==0.11.10' Formula/jobsearch.rb
-pdf_py='import importlib.util as u, sys; s = u.spec_from_file_location("p", "test/check_pins.py"); m = u.module_from_spec(s); s.loader.exec_module(m); print(m.wrong_pins({"pdfplumber": "0.11.11", "pypdfium2": "5.15.2"}, {"pdfplumber": "0.11.10", "pypdfium2": "5.14.0"}, "darwin", sys.argv[1]))'
-expect "pin check: the Intel pdfplumber and pypdfium2 exceptions are allowed" test "$(python3 -I -c "$pdf_py" x86_64 2>&1)" = "[]"
-expect "pin check: other Macs keep the pdfplumber and pypdfium2 pins" test "$(python3 -I -c "$pdf_py" arm64 2>&1)" = "['pdfplumber 0.11.10 (pinned 0.11.11)', 'pypdfium2 5.14.0 (pinned 5.15.2)']"
-
-clear_line=$(grep -n 'name: Clear the foreign links of the Intel runner image' .github/workflows/tests.yml | cut -d: -f1)
-install_line=$(grep -n 'run: brew install rutgoff/jobsearch-agent/jobsearch$' .github/workflows/tests.yml | cut -d: -f1)
-order=no
-if [ "${clear_line:-0}" -gt 0 ] && [ "${install_line:-0}" -gt "${clear_line:-0}" ]; then order=yes; fi
-expect "CI: Intel clears the foreign links before the install (--overwrite covers only jobsearch)" test "$order" = yes
-expect "CI: the clear step runs only on Intel macOS" grep -qF "runner.os == 'macOS' && runner.arch == 'X64'" .github/workflows/tests.yml
-clear_find="find /usr/local/bin -maxdepth 1 \\( -lname '*/Library/Frameworks/Python.framework/*' -o -lname '*/opt/openssl@1.1/*' \\) -print -delete"
-expect "CI: the clear step deletes only the python.org and openssl@1.1 links" grep -qF "$clear_find" .github/workflows/tests.yml
-expect "CI: no brew unlink (the image made the openssl@1.1 link by hand)" test "$(grep -cE '^[[:space:]]*(run: )?brew unlink' .github/workflows/tests.yml)" -eq 0
-links=$(mktemp -d)
-ln -s ../../../Library/Frameworks/Python.framework/Versions/3.12/bin/2to3-3.12 "$links/2to3-3.12"
-ln -s /Library/Frameworks/Python.framework/Versions/3.12/bin/python3.12 "$links/python3.12"
-ln -s /usr/local/opt/openssl@1.1/bin/openssl "$links/openssl"
-ln -s ../Cellar/git/2.51.0/bin/git "$links/git"
-eval "${clear_find//\/usr\/local\/bin/\"\$links\"}" >/dev/null
-expect "CI: the clear command keeps other links" test "$(find "$links" -type l | wc -l | tr -d ' ')" -eq 1 -a -L "$links/git"
-rm -rf "$links"
+# Intel Macs are not supported (2026-12-17): macOS needs arm64, Linux keeps any architecture.
+out=$(HOMEBREW_DEVELOPER=1 HOMEBREW_NO_AUTO_UPDATE=1 brew ruby -e 'require "formula"; puts Formulary.from_path(Pathname(ARGV[0])).requirements.grep(ArchRequirement).map(&:arch)' "$PWD/Formula/jobsearch.rb" 2>&1)
+if [ "$(uname -s)" = Darwin ]; then want=arm64; else want=""; fi
+expect "formula: macOS needs arm64; Linux has no architecture requirement" test "$out" = "$want"
+expect "formula: no Intel pins" test "$(grep -cE 'Hardware::CPU.intel|intel_pins|grep_v' Formula/jobsearch.rb)" -eq 0
+pins_py='import importlib.util as u; s = u.spec_from_file_location("p", "test/check_pins.py"); m = u.module_from_spec(s); s.loader.exec_module(m); print(m.wrong_pins({"pymupdf": "2.2"}, {"pymupdf": "1.27.2.3"}))'
+expect "pin check: each difference from a pin is wrong (no exceptions)" test "$(python3 -I -c "$pins_py" 2>&1)" = "['pymupdf 1.27.2.3 (pinned 2.2)']"
+expect "pin check: no Intel exceptions" test "$(grep -ciE 'intel|x86_64' test/check_pins.py)" -eq 0
+expect "CI: the runners are macos-15 and ubuntu-latest" grep -qF "os: [macos-15, ubuntu-latest]" .github/workflows/tests.yml
+expect "CI: no Intel step" test "$(grep -ciE 'intel|X64' .github/workflows/tests.yml)" -eq 0
+expect "README and GUIDE: a Mac with Apple silicon, no Intel" test "$(grep -c 'A Mac with Apple silicon (M1 or later) or a Linux computer. Intel Macs are not supported.' README.md GUIDE.md | grep -c ':1$')" -eq 2
+expect "README and GUIDE: no other Intel text" test "$(grep -ci 'intel' README.md GUIDE.md | awk -F: '{s += $2} END {print s}')" -eq 2
 
 old_tap=$(grep -rnE 'rutgoff/jobsearch([^-]|$)' README.md GUIDE.md cmd lib Formula .github test/check_pins.py | wc -l | tr -d ' ')
 expect "names: no file names the old tap rutgoff/jobsearch" test "$old_tap" -eq 0

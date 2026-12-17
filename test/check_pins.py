@@ -5,39 +5,23 @@ Run it with the Python of the formula:
 """
 
 import importlib.metadata
-import platform
 import re
 import sys
 import zipfile
 
 PIN = re.compile(r"^([A-Za-z0-9._-]+)==([^\s;]+)")
-# The versions that the formula installs on an Intel Mac. cryptography 49+ and pymupdf 2.0+ ship no
-# Intel macOS wheel (crewai-tools refuses pymupdf 1.28.*). The Intel dylib of pypdfium2 5.15 has no
-# room for the dylib ID that Homebrew writes (5.14.0 has room), and pdfplumber 0.11.11 needs 5.15.2.
-INTEL_MAC_EXCEPTIONS = {
-    "cryptography": "48.0.1",
-    "pymupdf": "1.27.2.3",
-    "pdfplumber": "0.11.10",
-    "pypdfium2": "5.14.0",
-}
 
 
 def normalize(name):
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
-def exceptions(system, machine):
-    """Return the allowed differences from the pins on this system (Intel Macs only)."""
-    return INTEL_MAC_EXCEPTIONS if system == "darwin" and machine == "x86_64" else {}
-
-
-def wrong_pins(pins, installed, system=sys.platform, machine=platform.machine()):
+def wrong_pins(pins, installed):
     """Return 1 line for each installed package whose version differs from its pin."""
-    allowed = exceptions(system, machine)
     return [
         f"{name} {version} (pinned {pins[name]})"
         for name, version in sorted(installed.items())
-        if pins.get(name, version) != version and allowed.get(name) != version
+        if pins.get(name, version) != version
     ]
 
 
@@ -57,9 +41,7 @@ def main(wheel):
     wrong = wrong_pins(pins, installed)
     for line in wrong:
         print(line)
-    allowed = sorted(set(exceptions(sys.platform, platform.machine())) & set(installed))
-    note = f", {len(allowed)} allowed exception ({', '.join(allowed)})" if allowed else ""
-    print(f"{len(pins)} pins, {len(wrong)} wrong{note}")
+    print(f"{len(pins)} pins, {len(wrong)} wrong")
     return 1 if wrong else 0
 
 
